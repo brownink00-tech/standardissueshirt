@@ -101,7 +101,9 @@ footer a{color:#fff}
 <meta name="twitter:card" content="summary_large_image">
 <!-- Google Analytics (Standard Issue property) + Google Ads tag -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SEFGVHGC4R"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SEFGVHGC4R');gtag('config','AW-953663456');</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SEFGVHGC4R');gtag('config','AW-953663456');
+/* Google Ads conversion labels: Goals > Conversions > action > Tag setup, the part after "AW-953663456/" */
+window.SI_ADS={id:'AW-953663456',lead:'',purchase:''};</script>
 </head>
 <body>
 <header><div class="wrap">
@@ -199,7 +201,7 @@ footer a{color:#fff}
   var f = $('#f'), msg = $('#msg');
   function money(n) { return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function track(ev, p) { try { if (window.gtag) gtag('event', ev, p || {}); if (window.fbq && ev === 'purchase') fbq('track', 'Purchase', { value: p.value, currency: 'USD' }); } catch (e) {} }
+  function track(ev, p) { try { if (window.gtag) gtag('event', ev, p || {}); var A = window.SI_ADS || {}; if (window.gtag && A.id) { if (ev === 'purchase' && A.purchase) gtag('event', 'conversion', { send_to: A.id + '/' + A.purchase, value: p.value, currency: 'USD', transaction_id: p.transaction_id }); if (ev === 'generate_lead' && A.lead) gtag('event', 'conversion', { send_to: A.id + '/' + A.lead }); } if (window.fbq && ev === 'purchase') fbq('track', 'Purchase', { value: p.value, currency: 'USD' }); } catch (e) {} }
   function showMsg(t, cls) { msg.className = 'msg ' + (cls || 'err'); msg.innerHTML = t; if (!cls || cls === 'err') try { msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
   /* PayPal stays switched off until the order is complete, so a phone never opens an empty checkout window */
   function syncPay() { if (ppActions) { if (problems()) ppActions.disable(); else ppActions.enable(); } }

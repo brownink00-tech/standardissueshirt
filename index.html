@@ -438,6 +438,7 @@ window.SI = {
   cfBeacon: "",      // Cloudflare Web Analytics token (free). Dashboard > Analytics & Logs > Web Analytics > Add site
   ga4: "G-SEFGVHGC4R", // Google Analytics 4: "Standard Issue Shirt Co." property (separate from MLXL)
   googleAds: "AW-953663456", // Google Ads tag (shared Ads account)
+  adsLeadLabel: "",  // Google Ads > Goals > Conversions > "Standard Issue - Mockup or Quote Request" > Tag setup: the part after "AW-953663456/"
   metaPixel: "",     // Meta Pixel ID (for Facebook/Instagram ads later)
   referralReward: "you get a $25 gift card"
 };
@@ -454,6 +455,7 @@ window.SI = {
   if (SI.metaPixel) { !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', SI.metaPixel); fbq('track', 'PageView'); }
   function track(name, params) {
     try { if (window.gtag) gtag('event', name, params || {}); } catch (e) {}
+    try { if (window.gtag && SI.googleAds && SI.adsLeadLabel && name === 'generate_lead') gtag('event', 'conversion', { send_to: SI.googleAds + '/' + SI.adsLeadLabel }); } catch (e) {}
     try { if (window.fbq) { if (name === 'generate_lead') fbq('track', 'Lead', params || {}); else fbq('trackCustom', name, params || {}); } } catch (e) {}
   }
 
