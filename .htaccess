@@ -2,3 +2,13 @@ Options -Indexes
 <Files ~ "^(README\.md|\.git.*)$">
   Require all denied
 </Files>
+
+# Browsers re-check pages on every visit so updates show right away; images cache for 7 days
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(jpg|jpeg|png|svg|webp|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
