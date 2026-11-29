@@ -121,7 +121,7 @@ h2{font-family:var(--display);font-weight:400;font-size:40px;text-transform:uppe
 .step p{margin:4px 0 0;font-size:15px}
 .shirts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-block:16px 28px}
 .shirt{border:2px solid var(--ink);padding:16px 10px 12px;text-align:center}
-.shirt svg{width:100%;max-width:170px;height:auto}
+.shirt svg,.shirt img{width:100%;max-width:240px;height:auto;display:block;margin:0 auto}
 .shirt p{margin:6px 0 0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .prices{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:440px}
@@ -195,6 +195,19 @@ footer a{color:#fff}
 .refpop.show .tm{animation:refT linear forwards}
 @keyframes refT{to{width:0}}
 @media (max-width:640px){.refpop{right:12px;bottom:80px}}
+/* crews at work strip */
+.work{padding-block:8px 28px}
+.work h2{margin-bottom:6px}
+.work .sub{margin:0 0 14px;color:var(--muted)}
+.work-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.work-row figure{margin:0}
+.work-row img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border:3px solid var(--ink)}
+.work-row figcaption{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+@media (max-width:640px){
+  .work-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px;scrollbar-width:none}
+  .work-row::-webkit-scrollbar{display:none}
+  .work-row li{flex:0 0 78%;scroll-snap-align:start}
+}
 /* sticky mobile bar */
 .mbar{display:none}
 @media (max-width:820px){
@@ -208,7 +221,7 @@ footer a{color:#fff}
   .brand .mark{display:none}.tag{font-size:16px}
   .totop{bottom:76px;right:12px}
   [id]{scroll-margin-top:104px}
-  .shirts{grid-template-columns:1fr 1fr}.shirts .shirt:last-child{grid-column:1/-1}
+  .shirts{grid-template-columns:1fr 1fr}.shirts .shirt:last-child{grid-column:1/-1}.shirts .shirt:last-child img{max-width:190px}
   .packs{grid-template-columns:1fr}
   .order,.quick{grid-template-columns:1fr}
   .store{align-items:flex-start}
@@ -295,15 +308,15 @@ footer a{color:#fff}
 
     <section class="shirts" aria-label="Print locations">
       <div class="shirt">
-        <svg viewBox="0 0 170 150" role="img" aria-label="Tee front with a left chest logo"><path d="M58 10 L35 18 L8 44 L26 66 L40 56 L40 142 L130 142 L130 56 L144 66 L162 44 L135 18 L112 10 C106 22 64 22 58 10 Z" fill="#5a6340" stroke="#111" stroke-width="2" stroke-linejoin="round"/><path d="M58 10 C64 24 106 24 112 10" fill="none" stroke="#111" stroke-width="3"/><rect x="95" y="44" width="24" height="18" rx="2" fill="#F26B1D"/><rect x="99" y="50" width="16" height="2.5" fill="#111"/><rect x="99" y="55" width="11" height="2.5" fill="#111"/></svg>
+        <img src="img/print-tee-front.jpg" width="600" height="600" loading="lazy" alt="Olive tee, front, with a left chest logo">
         <p>Front: left chest</p>
       </div>
       <div class="shirt">
-        <svg viewBox="0 0 170 150" role="img" aria-label="Tee back with a large logo"><path d="M58 10 L35 18 L8 44 L26 66 L40 56 L40 142 L130 142 L130 56 L144 66 L162 44 L135 18 L112 10 C104 16 66 16 58 10 Z" fill="#2b2b2b" stroke="#111" stroke-width="2" stroke-linejoin="round"/><rect x="55" y="38" width="60" height="44" rx="3" fill="#F26B1D"/><rect x="63" y="48" width="44" height="6" fill="#111"/><rect x="63" y="59" width="34" height="4" fill="#111"/><rect x="63" y="68" width="40" height="4" fill="#111"/><rect x="66" y="92" width="38" height="3" fill="#fff"/></svg>
+        <img src="img/print-tee-back.jpg" width="600" height="600" loading="lazy" alt="Black tee, back, with a full logo and phone number">
         <p>Back: full logo</p>
       </div>
       <div class="shirt">
-        <svg viewBox="0 0 170 150" role="img" aria-label="Crewneck with a chest logo"><path d="M60 12 L36 20 L22 40 L10 128 L28 132 L40 70 L40 140 L130 140 L130 70 L142 132 L160 128 L148 40 L134 20 L110 12 C104 24 66 24 60 12 Z" fill="#8a8f93" stroke="#111" stroke-width="2" stroke-linejoin="round"/><path d="M60 12 C66 26 104 26 110 12" fill="none" stroke="#111" stroke-width="4"/><rect x="40" y="132" width="90" height="8" fill="#6f7478"/><rect x="60" y="48" width="50" height="22" rx="2" fill="#111"/><rect x="66" y="55" width="38" height="3" fill="#F26B1D"/><rect x="66" y="61" width="26" height="3" fill="#fff"/></svg>
+        <img src="img/print-crewneck.jpg" width="600" height="600" loading="lazy" alt="Gray crewneck with a centered chest logo">
         <p>Crewneck: chest</p>
       </div>
     </section>
@@ -333,6 +346,16 @@ footer a{color:#fff}
     </div>
 
     <div class="perks"><span>Free delivery in Jacksonville</span><span>7 to 10 day turnaround</span><span>Free logo mockup</span><span>No setup fees</span><span>Printed in Jacksonville, FL</span></div>
+
+    <section class="work" aria-labelledby="wh">
+      <h2 id="wh">Crews in the field</h2>
+      <p class="sub">Your logo on every tech, every site, every job.</p>
+      <ul class="work-row">
+        <li><figure><img src="img/work-warehouse.jpg" width="800" height="600" loading="lazy" alt="Electrician in a navy logo tee pulling wire in a new Jacksonville warehouse"><figcaption>Electrical · warehouse build-out</figcaption></figure></li>
+        <li><figure><img src="img/work-neighborhood.jpg" width="800" height="600" loading="lazy" alt="General contractor in a logo safety vest overseeing a new neighborhood build"><figcaption>Contractor · new homes</figcaption></figure></li>
+        <li><figure><img src="img/work-treetop.jpg" width="800" height="600" loading="lazy" alt="Tree service climber in a black logo tee cutting a pine top"><figcaption>Tree service · Jacksonville</figcaption></figure></li>
+      </ul>
+    </section>
 
     <section class="form" id="order" aria-labelledby="oh">
       <h2 id="oh">Ready to order?</h2>
