@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://standardissueshirt.com/</loc><lastmod>2026-11-15</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://standardissueshirt.com/</loc><lastmod>2026-11-29</lastmod><image:image><image:loc>https://standardissueshirt.com/img/custom-crew-shirts-jacksonville.jpg</image:loc></image:image><image:image><image:loc>https://standardissueshirt.com/img/custom-t-shirt-left-chest-logo.jpg</image:loc></image:image><image:image><image:loc>https://standardissueshirt.com/img/custom-t-shirt-back-logo-phone-number.jpg</image:loc></image:image><image:image><image:loc>https://standardissueshirt.com/img/custom-crewneck-sweatshirt-chest-logo.jpg</image:loc></image:image><image:image><image:loc>https://standardissueshirt.com/img/electrician-logo-shirt-jacksonville-warehouse.jpg</image:loc></image:image><image:image><image:loc>https://standardissueshirt.com/img/contractor-logo-safety-vest-jacksonville.jpg</image:loc></image:image><image:image><image:loc>https://standardissueshirt.com/img/tree-service-logo-shirt-jacksonville.jpg</image:loc></image:image></url>
   <url><loc>https://standardissueshirt.com/order.html</loc><lastmod>2026-11-15</lastmod></url>
   <url><loc>https://standardissueshirt.com/contractor-shirts/</loc><lastmod>2026-11-17</lastmod></url>
-  <url><loc>https://standardissueshirt.com/electrician-shirts/</loc><lastmod>2026-11-17</lastmod></url>
+  <url><loc>https://standardissueshirt.com/electrician-shirts/</loc><lastmod>2026-11-29</lastmod><image:image><image:loc>https://standardissueshirt.com/img/custom-electrician-shirts-jacksonville.jpg</image:loc></image:image></url>
   <url><loc>https://standardissueshirt.com/restaurant-shirts/</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://standardissueshirt.com/church-shirts/</loc><lastmod>2026-11-17</lastmod></url>
 </urlset>

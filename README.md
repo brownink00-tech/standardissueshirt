@@ -37,7 +37,7 @@ LocalBusiness + FAQ schema, `robots.txt`, `sitemap.xml`.
 - `referralReward`: the referral offer text.
 
 ### Photos
-When real crew photos exist, save one as `img/crew.jpg` and change the hero `<img src="img/crew.svg">` to it.
+When real crew photos exist, the homepage hero now uses `img/custom-crew-shirts-jacksonville.jpg` (Nov 29, 2026). Name new photos with descriptive, keyword-style file names and give every image real alt text.
 
 ## Mockup funnel (Nov 2026)
 - New mockup or order request: `order.php` saves to Airtable, sends the customer the instant "got it" email, then `notify_art()` (inc/funnel.php) emails **art@mlxlpro.com** and crew@ with the details, logo link and a signed **Send mockup** link. Webstore or 50+ piece requests also go to mbrown@.
