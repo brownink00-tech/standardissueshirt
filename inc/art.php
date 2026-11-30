@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/files.php';
 /**
  * Customer artwork uploads, shared by order.php (homepage forms) and pay.php (order page).
  *
@@ -50,8 +51,7 @@ function si_collect_art(callable $fail) {
     }
     if (count($todo) > SI_ART_MAX) $fail('Please upload up to ' . SI_ART_MAX . ' files. Email any extras to crew@standardissueshirt.com.');
 
-    $dir = dirname(__DIR__) . '/uploads';
-    if (!is_dir($dir)) mkdir($dir, 0755, true);
+    $dir = si_files_dir('uploads');   // outside public_html so deploys don't wipe it
     $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
     $files = []; $names = ['FRONT' => [], 'BACK' => [], 'EXTRA' => []];
     foreach ($todo as [$tag, $f, $ext]) {

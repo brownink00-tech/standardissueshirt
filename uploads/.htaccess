@@ -5,3 +5,11 @@
 Header set Content-Disposition attachment
 Header set X-Content-Type-Options nosniff
 Options -Indexes
+
+# Files are stored outside the site folder (si-files/uploads) so deploys can't wipe them.
+# If the file isn't here, file.php serves it from there. Links stay /uploads/NAME.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^([0-9]{8}-[a-f0-9]+\.[A-Za-z0-9]+)$ /file.php?d=uploads&f=$1 [L,QSA]
+</IfModule>

@@ -6,6 +6,7 @@
  */
 require __DIR__ . '/inc/funnel.php';
 require __DIR__ . '/inc/catalog.php';
+require_once __DIR__ . '/inc/files.php';
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
@@ -41,8 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $types = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'pdf' => 'application/pdf'];
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
     if (!isset($types[$ext]) || $types[$ext] !== $mime) page('Wrong type', '<div class="card bad">Use a PNG, JPG or PDF. <a href="javascript:history.back()">Go back</a></div>');
-    $dir = __DIR__ . '/mockups';
-    if (!is_dir($dir)) mkdir($dir, 0755, true);
+    $dir = si_files_dir('mockups');   // outside public_html so deploys don't wipe it
     $name = date('Ymd') . '-' . bin2hex(random_bytes(10)) . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
     if (!move_uploaded_file($file['tmp_name'], "$dir/$name")) page('Upload failed', '<div class="card bad">Upload failed. Try again.</div>');
     $url = FN_SITE . '/mockups/' . $name;
