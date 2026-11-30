@@ -86,7 +86,7 @@ function si_tax_for($delivery, $zip) {
 /*
  * Price an order. $o = [
  *   'type' => 'pack'|'custom', 'pack' => 'starter'|'premium',
- *   'items' => [['style'=>'PC54','color'=>'White','print'=>'front'|'fb','sizes'=>['M'=>10,...]], ...],
+ *   'items' => [['style'=>'PC54','color'=>'White','print'=>'front'|'back'|'fb','sizes'=>['M'=>10,...]], ...],
  *   'delivery' => 'deliver'|'pickup', 'zip' => '32202', 'exempt' => bool ]
  * For a pack, items[0] is the tees and items[1] is the crewnecks (style and print are fixed).
  * Returns ['ok'=>true, 'lines'=>[...], 'subtotal', 'tax', 'total', ...] or ['ok'=>false,'error'=>...]
@@ -144,7 +144,7 @@ function si_quote($o) {
         foreach ($items as $it) {
             $style = (string)($it['style'] ?? '');
             if (!isset($cat['styles'][$style])) return ['ok' => false, 'error' => 'Pick a shirt style.'];
-            $print = ($it['print'] ?? '') === 'fb' ? 'fb' : 'front';
+            $print = in_array($it['print'] ?? '', ['fb', 'back'], true) ? $it['print'] : 'front';
             [$c, $e] = $cleanItem($it, $style);
             if ($e) return ['ok' => false, 'error' => $e];
             if ($c['count'] === 0) continue;
@@ -155,8 +155,8 @@ function si_quote($o) {
         $names = ['PC54' => 'Everyday Tees', 'BC3001' => 'Premium Tees', 'PC78' => 'Everyday Crewnecks', 'BC3901' => 'Premium Crewnecks'];
         foreach ($clean as $c) {
             $s = $cat['styles'][$c['style']];
-            $base = $s['price'][$c['print']] + $small;
-            $pl = $c['print'] === 'fb' ? 'front + back' : 'front';
+            $base = $s['price'][$c['print'] === 'back' ? 'front' : $c['print']] + $small;   // back only = one print, same price as front
+            $pl = ['fb' => 'front + back', 'back' => 'back only', 'front' => 'front'][$c['print']];
             $lines[] = ['desc' => $s['name'] . ', ' . $c['color'] . ", $pl: " . si_size_text($c['sizes']), 'qty' => $c['count'], 'unit' => $base, 'amount' => $c['count'] * $base, 'item' => $c];
             $subtotal += $c['count'] * $base;
             foreach ($c['sizes'] as $sz => $q) {
@@ -165,7 +165,7 @@ function si_quote($o) {
             }
             $needs[] = $names[$c['style']];
         }
-        $printLabel = count($prints) > 1 ? 'Not sure' : (isset($prints['fb']) ? 'Front + Back' : 'Front only');
+        $printLabel = count($prints) > 1 ? 'Not sure' : (isset($prints['fb']) ? 'Front + Back' : (isset($prints['back']) ? 'Back only' : 'Front only'));
         if ($small) $lines[] = ['desc' => "Includes \$$small/piece for orders under " . SI_PRICE_RULES['small_run_under'] . ' pieces', 'qty' => 0, 'unit' => 0, 'amount' => 0, 'info' => true];
     }
 

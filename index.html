@@ -159,6 +159,13 @@ a.pack{text-decoration:none;color:inherit}a.pack:hover{box-shadow:6px 6px 0 var(
 .order input:focus,.order select:focus,.order textarea:focus,.quick input:focus{outline:3px solid var(--hi);outline-offset:1px}
 .order fieldset{border:0;padding:0;margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.artgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.artgrid .full{grid-column:1/-1}
+.order input[type=file]{width:100%;font:inherit;font-size:15px;padding:9px;border:2px dashed var(--ink);background:#fff}
+.art label.samecheck{display:flex;gap:8px;align-items:center;margin:8px 0 0;font-family:var(--body);font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer}
+.art label.samecheck input{width:17px;height:17px;margin:0;padding:0;border:0;accent-color:var(--olive)}
+.quick .art label.samecheck input{accent-color:#fff}
+@media (max-width:640px){.artgrid{grid-template-columns:1fr}}
 .chips label{font-family:var(--body);font-size:15px;font-weight:600;text-transform:none;letter-spacing:0;margin:0;border:2px solid var(--ink);padding:9px 12px;cursor:pointer;display:flex;gap:8px;align-items:center}
 .chips input{accent-color:var(--olive);width:17px;height:17px;margin:0}
 .chips label:has(input:checked){background:var(--olive);border-color:var(--olive);color:#fff}
@@ -291,7 +298,11 @@ footer a{color:#fff}
           <div><label for="q-email">Email</label><input id="q-email" name="email" type="email" autocomplete="email"></div>
           <div><label for="q-phone">Or mobile number</label><input id="q-phone" name="phone" type="tel" autocomplete="tel"></div>
           <div class="full hint" style="margin-top:-6px">Email or mobile, whichever you check more.</div>
-          <div class="full"><label for="q-logo">Your logo</label><input id="q-logo" name="logo" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff"><div class="hint">No file handy? Leave it blank and we'll text or email you for it.</div></div>
+          <div class="full art" data-art><div class="artgrid">
+            <div><label for="q-front">Front logo</label><input id="q-front" name="logo_front" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff"></div>
+            <div><label for="q-back">Back logo</label><input id="q-back" name="logo_back" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff"><label class="samecheck"><input type="checkbox" name="same_back" value="1">Same logo as the front</label></div>
+            <div class="full"><label for="q-extra">More files (optional)</label><input id="q-extra" name="logo_extra[]" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff"></div>
+          </div><div class="hint">Front, back or both. Up to 5 files, 15 MB each. No file handy? Leave it blank and we'll text or email you for it.</div></div>
           <div class="hp" aria-hidden="true"><label>Leave this empty</label><input name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
           <input type="hidden" name="src" class="js-src"><input type="hidden" name="t" class="js-t">
           <div class="full js-ts"></div>
@@ -381,10 +392,14 @@ footer a{color:#fff}
             <label><input type="checkbox" name="needs[]" value="Branded webstore">Branded webstore</label>
             <label><input type="checkbox" name="needs[]" value="Not sure yet">Not sure yet</label>
           </div></fieldset>
-        <div><label for="f-loc">Print locations</label><select id="f-loc" name="locations"><option value="">Choose one</option><option>Front only</option><option>Front + Back</option><option>Not sure</option></select></div>
+        <div><label for="f-loc">Print locations</label><select id="f-loc" name="locations"><option value="">Choose one</option><option>Front only</option><option>Back only</option><option>Front + Back</option><option>Not sure</option></select></div>
         <div><label for="f-qty">About how many pieces?</label><input id="f-qty" name="qty" type="number" min="1" inputmode="numeric"><div class="hint">12 piece minimum, 24+ for best pricing.</div></div>
         <div><label for="f-date">When do you need them?</label><input id="f-date" name="need_by" type="date"></div>
-        <div><label for="f-logo">Upload your logo</label><input id="f-logo" name="logo" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff"><div class="hint">PNG, JPG, PDF, AI, EPS or SVG, up to 15 MB. We'll clean it up for print.</div></div>
+        <div class="full art" data-art><div class="artgrid">
+            <div><label for="f-front">Front logo</label><input id="f-front" name="logo_front" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff"></div>
+            <div><label for="f-back">Back logo</label><input id="f-back" name="logo_back" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff"><label class="samecheck"><input type="checkbox" name="same_back" value="1">Same logo as the front</label></div>
+            <div class="full"><label for="f-extra">More files (optional)</label><input id="f-extra" name="logo_extra[]" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff"></div>
+          </div><div class="hint">Front, back or both, plus any extras. Up to 5 files, 15 MB each. Any file works and we'll clean it up for print.</div></div>
         <div class="full"><label for="f-notes">Anything else we should know?</label><textarea id="f-notes" name="notes"></textarea></div>
         <div class="hp" aria-hidden="true"><label>Leave this empty</label><input name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
         <input type="hidden" name="src" class="js-src"><input type="hidden" name="t" class="js-t">
@@ -451,6 +466,7 @@ footer a{color:#fff}
   <a class="m" href="#mockup" data-track="cta_mobilebar_mockup">Free mockup</a>
 </nav>
 
+<script src="/js/art.js"></script>
 <script>
 /* ===== SITE SETTINGS: fill these in as accounts get created. Blank = turned off. ===== */
 window.SI = {
@@ -580,6 +596,7 @@ window.SI = {
     referral: 'Thank you! We’ll reach out to them and let them know you sent us.'
   };
   document.querySelectorAll('.js-form').forEach(function (f) {
+    var artBox = f.querySelector('[data-art]'); if (artBox && window.SIArt) SIArt.bind(artBox);
     var mode = f.getAttribute('data-mode'), btn = f.querySelector('button[type=submit]'), msg = f.querySelector('.msg'), ts = f.querySelector('.js-ts');
     function show(type, html) { msg.className = 'full msg ' + type; msg.innerHTML = html; }
     f.addEventListener('submit', function (e) {
@@ -591,6 +608,8 @@ window.SI = {
         if (!f.querySelector('input[name="needs[]"]:checked')) { show('err', 'Please pick at least one item under "What do you need?"'); return; }
       }
       if (mode === 'referral' && (!v('name') || !v('email') || !v('ref_business'))) { show('err', 'Please add your name, your email and their business.'); return; }
+      var art = f.querySelector('[data-art]'), artErr = art && window.SIArt ? SIArt.check(art) : '';
+      if (artErr) { show('err', artErr); return; }
       btn.disabled = true; btn.textContent = 'Sending...'; msg.className = 'full msg';
       fetch(f.action, { method: 'POST', body: new FormData(f) })
         .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })

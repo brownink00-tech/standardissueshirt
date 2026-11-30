@@ -31,6 +31,7 @@ header('Cache-Control: no-store');
 
 require __DIR__ . '/inc/catalog.php';
 require __DIR__ . '/inc/mail.php';
+require_once __DIR__ . '/inc/art.php';      // front/back/extra artwork uploads
 require_once __DIR__ . '/inc/funnel.php';   // mockup follow-ups + lead prefill
 
 function out($a) { echo json_encode($a); exit; }
@@ -226,6 +227,7 @@ function order_text($q, $c) {
     $t[] = '';
     $t[] = $c['delivery'] === 'pickup' ? 'Pickup: our Jacksonville shop' : ($c['address'] !== '' ? 'Deliver to: ' . $c['address'] . ', ' . $c['city'] . ', FL ' . $c['zip'] : 'Delivery ZIP: ' . ($c['zip'] ?: 'not given yet'));
     if ($c['need_by']) $t[] = 'Need by: ' . $c['need_by'];
+    if (!empty($c['art_note'])) $t[] = $c['art_note'];
     if ($c['notes']) $t[] = 'Notes: ' . $c['notes'];
     return implode("\n", $t);
 }
@@ -246,7 +248,8 @@ function airtable_fields($q, $c, $orderNo) {
     $src = strtolower($c['src']);
     if (preg_match('/^([a-z]+)-([a-z]+)$/', $src, $m) && isset($reps[$m[1]])) { $f['Rep'] = $reps[$m[1]]; $src = $m[2]; }
     $f['Source'] = $srcMap[$src] ?? 'Other';
-    if (!empty($c['logo'])) $f['Logo file'] = [$c['logo']];
+    if (!empty($c['art'])) $f['Logo file'] = $c['art'];
+    elseif (!empty($c['logo'])) $f['Logo file'] = [$c['logo']];   // orders started before multi-file uploads
     if (!empty($c['cert'])) $f['Tax certificate'] = [$c['cert']];
     return $f;
 }
@@ -302,7 +305,8 @@ if ($a === 'create') {
         $c['lead'] = $lead;
         $c['mockup'] = (string)($lr['fields']['Mockup URL'] ?? '');
     }
-    $c['logo'] = save_upload('logo', ['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'pdf', 'ai', 'eps', 'svg', 'psd', 'tif', 'tiff']);
+    $art = si_collect_art('fail');
+    $c['art'] = $art['files']; $c['art_note'] = $art['summary'];
     $orderNo = 'SI-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
 
     // Tax-exempt: no charge yet. We check the certificate, then send a PayPal invoice for the untaxed total.
@@ -397,12 +401,12 @@ if ($a === 'capture') {
             ? "Your mockup is approved: " . $c['mockup'] . "\n\nWhat happens next: we print here in Jacksonville and have it ready in 7 to 10 business days. We'll let you know when it's on the way.\n\n"
             : "What happens next:\n1. We send your mockup within one business day.\n2. You approve it (or tell us what to change).\n3. We print here in Jacksonville and have it ready in 7 to 10 business days after approval.\n\n"
               . "Nothing prints until you approve your mockup. If we can't get it right, we refund you in full.\n\n")
-        . (empty($c['logo']) ? "Didn't attach your logo? Just reply to this email with it. Any file works.\n\n" : '')
+        . (empty($c['art']) && empty($c['logo']) ? "Didn't attach your logo? Just reply to this email with it. Any file works.\n\n" : '')
         . "Your order $orderNo:\n" . order_text($q, $c) . "\n\nYour card statement will show PAYPAL *" . SI_DESCRIPTOR . ".\n\n"
         . "Know another business that needs shirts? Send them our way at standardissueshirt.com/#refer. When they place their first order, you get a $25 gift card.\n\n"
         . "Questions? Reply here or call or text 904-382-5885.\n\nMichael Brown\nStandard Issue Shirt Co.\nstandardissueshirt.com\n");
     send_mail($cfg['notify_email'] ?? 'crew@standardissueshirt.com', "PAID online order $orderNo, " . $c['business'] . ', ' . money($paid),
-        $f['Notes'] . "\n\nCustomer: " . $c['name'] . ', ' . $c['email'] . ($c['phone'] ? ', ' . $c['phone'] : '') . (empty($c['logo']) ? "\nNo logo uploaded yet." : "\nLogo: " . $c['logo']['url']));
+        $f['Notes'] . "\n\nCustomer: " . $c['name'] . ', ' . $c['email'] . ($c['phone'] ? ', ' . $c['phone'] : '') . (empty($c['art']) && empty($c['logo']) ? "\nNo logo uploaded yet." : "\nArtwork:\n" . implode("\n", array_map(fn($a) => $a['filename'] . ': ' . $a['url'], $c['art'] ?? [$c['logo']]))));
     if ($paid >= 1500 || ($q['pieces'] ?? 0) >= 50) {
         send_mail(FN_OWNER, "Big Standard Issue order paid: $orderNo, " . $c['business'] . ', ' . money($paid), "Worth a personal thank-you call.\n\n" . $f['Notes'] . "\n\nCustomer: " . $c['name'] . ', ' . $c['email'] . ($c['phone'] ? ', ' . $c['phone'] : ''));
     }

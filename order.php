@@ -17,6 +17,7 @@ header('Content-Type: application/json');
 header('X-Content-Type-Options: nosniff');
 
 require __DIR__ . '/inc/funnel.php';   // shared smtp_send + mockup notifications
+require_once __DIR__ . '/inc/art.php';  // front/back/extra artwork uploads
 
 function fail($msg, $code = 400) {
     http_response_code($code);
@@ -129,7 +130,7 @@ $fields = [
 ];
 if ($email !== '') $fields['Email'] = $email;
 if ($phone !== '') $fields['Phone'] = $phone;
-if (in_array($locs, ['Front only', 'Front + Back', 'Not sure'], true)) $fields['Print locations'] = $locs;
+if (in_array($locs, ['Front only', 'Back only', 'Front + Back', 'Not sure'], true)) $fields['Print locations'] = $locs;
 if ($qty !== '' && ctype_digit($qty)) $fields['Estimated quantity'] = (int)$qty;
 if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $needBy)) $fields['Need by'] = $needBy;
 
@@ -151,21 +152,10 @@ if ($notes !== '') $noteParts[] = $notes;
 $noteParts[] = 'Submitted on standardissueshirt.com via ' . $offerTag . ($src !== '' ? " (src: $src)" : '');
 $fields['Notes'] = implode("\n\n", $noteParts);
 
-// Optional logo upload: saved to /uploads with a random name, then handed to Airtable by URL
-if (!empty($_FILES['logo']['name']) && $_FILES['logo']['error'] === UPLOAD_ERR_OK) {
-    if ($_FILES['logo']['size'] > 15 * 1024 * 1024) fail('Logo file is too big. Please keep it under 15 MB, or email it to crew@standardissueshirt.com.');
-    $ext = strtolower(pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION));
-    $okExt = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'pdf', 'ai', 'eps', 'svg', 'psd', 'tif', 'tiff'];
-    if (!in_array($ext, $okExt, true)) fail('That file type is not supported. Try PNG, JPG, PDF, AI, EPS or SVG.');
-    $dir = __DIR__ . '/uploads';
-    if (!is_dir($dir)) mkdir($dir, 0755, true);
-    $fname = date('Ymd') . '-' . bin2hex(random_bytes(8)) . '.' . $ext;
-    if (move_uploaded_file($_FILES['logo']['tmp_name'], "$dir/$fname")) {
-        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        $url = $scheme . '://' . $_SERVER['HTTP_HOST'] . '/uploads/' . $fname;
-        $fields['Logo file'] = [['url' => $url, 'filename' => basename($_FILES['logo']['name'])]];
-    }
-}
+// Artwork uploads (front, back, extras): saved to /uploads with random names, then handed to Airtable by URL
+$art = si_collect_art('fail');
+if ($art['files']) $fields['Logo file'] = $art['files'];
+if ($art['summary'] !== '') $fields['Notes'] = $art['summary'] . "\n\n" . $fields['Notes'];
 
 $saveRecord = function ($fields) use ($token) {
     $ch = curl_init('https://api.airtable.com/v0/' . BASE_ID . '/' . TABLE_ID);

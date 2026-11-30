@@ -134,7 +134,15 @@ window.SI_ADS={id:'AW-953663456',lead:'89M4CNn9psEdEOD_3sYD',purchase:'eCLsCM39p
 
       <section class="step hidden" id="s-art"><h2><span class="n">03</span>Your logo</h2>
         <div class="two">
-          <div class="full"><label for="logo">Upload your logo</label><input id="logo" name="logo" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff"><div class="hint">Any file works, even a photo. We clean it up for print. No file handy? Email it after you order.</div></div>
+          <div class="full art" id="art" data-art>
+            <div class="two">
+              <div id="art-front"><label for="logo_front">Front logo</label><input id="logo_front" name="logo_front" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff"></div>
+              <div id="art-back"><label for="logo_back">Back logo</label><input id="logo_back" name="logo_back" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff">
+                <label class="check" id="art-same" style="margin-top:8px"><input type="checkbox" name="same_back" value="1">Same logo as the front</label></div>
+              <div class="full"><label for="logo_extra">More files (optional)</label><input id="logo_extra" name="logo_extra[]" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.ai,.eps,.svg,.psd,.tif,.tiff"><div class="hint">A second logo, sleeve art, or a photo of what you want.</div></div>
+            </div>
+            <div class="hint">Any file works, even a photo. We clean it up for print. Up to 5 files, 15 MB each. No file handy? Email it after you order.</div>
+          </div>
           <div><label for="need_by">Need them by</label><input id="need_by" name="need_by" type="date"><div class="hint">Ready 7 to 10 business days after you approve your mockup.</div></div>
           <div><label for="notes">Notes for us</label><textarea id="notes" name="notes" placeholder="Logo colors, names on the back, anything else"></textarea></div>
         </div>
@@ -193,6 +201,7 @@ window.SI_ADS={id:'AW-953663456',lead:'89M4CNn9psEdEOD_3sYD',purchase:'eCLsCM39p
 <footer><div class="wrap"><div>Standard Issue Shirt Co. · Printed in Jacksonville, FL</div><div><a href="tel:+19043825885">904-382-5885</a> · <a href="mailto:crew@standardissueshirt.com">crew@standardissueshirt.com</a></div></div></footer>
 
 <script src="/js/swatches.js"></script>
+<script src="/js/art.js"></script>
 <script>
 (function () {
   var CAT = null, mode = null, items = [], quote = null, qTimer = null, qSeq = 0, ppActions = null;
@@ -236,7 +245,7 @@ window.SI_ADS={id:'AW-953663456',lead:'89M4CNn9psEdEOD_3sYD',purchase:'eCLsCM39p
       }
       top += '<div><label>Color</label><div data-swatch></div></div>';
       if (!it.fixed) {
-        top += '<div><label>Print</label><select data-k="print"><option value="front"' + (it.print === 'front' ? ' selected' : '') + '>Front ($' + st.price.front + ')</option><option value="fb"' + (it.print === 'fb' ? ' selected' : '') + '>Front + Back ($' + st.price.fb + ')</option></select></div>';
+        top += '<div><label>Print</label><select data-k="print"><option value="front"' + (it.print === 'front' ? ' selected' : '') + '>Front ($' + st.price.front + ')</option><option value="back"' + (it.print === 'back' ? ' selected' : '') + '>Back only ($' + st.price.front + ')</option><option value="fb"' + (it.print === 'fb' ? ' selected' : '') + '>Front + Back ($' + st.price.fb + ')</option></select></div>';
         top += items.length > 1 ? '<button type="button" class="rm" data-rm="1" aria-label="Remove">Remove</button>' : '<span></span>';
       }
       top += '</div>';
@@ -291,7 +300,19 @@ window.SI_ADS={id:'AW-953663456',lead:'89M4CNn9psEdEOD_3sYD',purchase:'eCLsCM39p
       items: items.map(function (it) { return { style: it.style, color: it.color, print: it.print, sizes: it.sizes }; }) };
   }
 
+  // Show the Front / Back upload boxes that match the print choices
+  function syncArt() {
+    var front = mode !== 'custom', back = mode !== 'custom';
+    if (mode === 'custom') items.forEach(function (it) { if (it.print !== 'back') front = true; if (it.print !== 'front') back = true; });
+    $('#art-front').classList.toggle('hidden', !front);
+    $('#art-back').classList.toggle('hidden', !back);
+    $('#art-same').classList.toggle('hidden', !front);
+    if (!front) { var sb = $('#art-same input'); if (sb.checked) { sb.checked = false; $('#logo_back').disabled = false; } }
+  }
+  SIArt.bind($('#art'));
+
   function requote(delay) {
+    syncArt();
     clearTimeout(qTimer);
     qTimer = setTimeout(function () {
       if (!mode) return;
@@ -348,7 +369,7 @@ window.SI_ADS={id:'AW-953663456',lead:'89M4CNn9psEdEOD_3sYD',purchase:'eCLsCM39p
         items = o.items.map(function (it, i) {
           var base = items[i] || newItem(it.style); var sz = {}; if (it.sizes && typeof it.sizes === 'object') Object.keys(it.sizes).forEach(function (z) { var q = parseInt(it.sizes[z], 10) || 0; if (q > 0) sz[z] = Math.min(5000, q); });
           var n = Object.assign({}, base, { color: it.color || 'White', sizes: sz });
-          if (!base.fixed) { n.style = CAT.styles[it.style] ? it.style : 'PC54'; n.print = it.print === 'fb' ? 'fb' : 'front'; }
+          if (!base.fixed) { n.style = CAT.styles[it.style] ? it.style : 'PC54'; n.print = (it.print === 'fb' || it.print === 'back') ? it.print : 'front'; }
           return n;
         });
       }
@@ -398,6 +419,7 @@ window.SI_ADS={id:'AW-953663456',lead:'89M4CNn9psEdEOD_3sYD',purchase:'eCLsCM39p
     if (delivery() === 'deliver' && (!$('#address').value.trim() || !$('#city').value.trim())) return 'Add your delivery street address and city.';
     if (!quote.tax_ok && !quote.exempt) return quote.tax_error || 'Add your delivery ZIP code.';
     if ($('#exempt').checked && !$('#cert').files.length) return 'Upload your tax exemption certificate.';
+    var artErr = SIArt.check($('#art')); if (artErr) return artErr;
     if (!$('#business').value.trim() || !$('#name').value.trim()) return 'Add your business name and your name.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#email').value.trim())) return 'Add a valid email so we can send your receipt and mockup.';
     return '';
@@ -409,7 +431,7 @@ window.SI_ADS={id:'AW-953663456',lead:'89M4CNn9psEdEOD_3sYD',purchase:'eCLsCM39p
     fd.append('src', src);
     fd.append('order', JSON.stringify(payload()));
     if (LEAD) { fd.append('lead', LEAD.id); fd.append('lead_k', LEAD.k); }
-    if ($('#logo').files[0]) fd.append('logo', $('#logo').files[0]);
+    SIArt.append($('#art'), fd);
     if ($('#exempt').checked && $('#cert').files[0]) fd.append('cert', $('#cert').files[0]);
     return fd;
   }

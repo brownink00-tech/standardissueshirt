@@ -78,7 +78,8 @@ $styleOpts = '';
 foreach ($cat as $key => $st) $styleOpts .= '<option value="' . $h($key) . '">' . $h($st['name']) . '</option>';
 $colorJson = json_encode(array_map(fn($st) => $st['colors'], $cat));
 $already = !empty($f['Mockup sent at']);
-$logo = $f['Logo file'][0]['url'] ?? '';
+$artLinks = [];
+foreach ((array)($f['Logo file'] ?? []) as $a) if (!empty($a['url'])) $artLinks[] = '<a href="' . $h($a['url']) . '">' . $h($a['filename'] ?? 'Download file') . '</a>';
 $est = (int)($f['Estimated quantity'] ?? 0);
 page('Send mockup: ' . ($f['Business Name'] ?? ''),
     '<h1>Send mockup</h1><p class="muted">Standard Issue Shirt Co.</p>'
@@ -89,7 +90,7 @@ page('Send mockup: ' . ($f['Business Name'] ?? ''),
     . '<dt>Email</dt><dd>' . $h($f['Email'] ?? 'none') . '</dd>'
     . '<dt>Needs</dt><dd>' . $h(implode(', ', (array)($f['What do you need?'] ?? []))) . '</dd>'
     . '<dt>Pieces</dt><dd>' . ($est ?: 'not given') . '</dd>'
-    . '<dt>Logo</dt><dd>' . ($logo ? '<a href="' . $h($logo) . '">Download logo</a>' : 'none attached') . '</dd>'
+    . '<dt>Artwork</dt><dd>' . ($artLinks ? implode('<br>', $artLinks) : 'none attached') . '</dd>'
     . (($f['Payment'] ?? '') === 'Paid' ? '<dt>Payment</dt><dd><b>Already paid</b> (' . $h(fn_money($f['Amount paid'] ?? 0)) . ')</dd>' : '')
     . '</dl></div>'
     . '<form class="card" method="post" enctype="multipart/form-data">'

@@ -104,8 +104,9 @@ function notify_art($rec, $f) {
     if (!$rec) return;
     fn_cache_put($rec, $f);
     $link = FN_SITE . '/mockup.php?id=' . $rec . '&k=' . fn_sign($rec, 'mockup');
-    $logo = $f['Logo file'][0]['url'] ?? '';
-    $lines = [
+    $art = [];
+    foreach ((array)($f['Logo file'] ?? []) as $a) if (!empty($a['url'])) $art[] = '  ' . ($a['filename'] ?? 'File') . ': ' . $a['url'];
+    $lines = array_merge([
         'NEW MOCKUP REQUEST, Standard Issue',
         '',
         'Business: ' . ($f['Business Name'] ?? ''),
@@ -114,14 +115,15 @@ function notify_art($rec, $f) {
         'Pieces:   ' . ($f['Estimated quantity'] ?? 'not given'),
         'Print:    ' . ($f['Print locations'] ?? 'not given'),
         'Need by:  ' . ($f['Need by'] ?? 'not given'),
-        'Logo:     ' . ($logo !== '' ? $logo : 'NONE ATTACHED (they may reply to crew@ with it)'),
+        'Artwork:  ' . ($art ? count($art) . ' file' . (count($art) > 1 ? 's' : '') : 'NONE ATTACHED (they may reply to crew@ with it)'),
+    ], $art, [
         '',
         'Notes:',
         (string)($f['Notes'] ?? ''),
         '',
         'WHEN THE MOCKUP IS READY, SEND IT HERE (one click, no email to write):',
         $link,
-    ];
+    ]);
     $subject = 'Mockup request: ' . ($f['Business Name'] ?? 'new lead');
     $text = implode("\n", $lines);
     fn_send(FN_ART, $subject, $text);
